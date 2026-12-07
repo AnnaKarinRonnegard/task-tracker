@@ -1,0 +1,16 @@
+{
+ "name": "task-tracker",
+ "version": "1.0.0",
+ "description": "A task management application built with TypeScript.",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "hello": "echo Hello from npm",
+  "build": "tsc",
+  "start": "node dist/main.js",
+  "watch": "tsc --watch"
+ },
+ "devDependencies": {
+  "typescript": "^7.0.2"
+ }
+}
