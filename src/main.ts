@@ -1,103 +1,79 @@
-/* Konstanter */
-const appName = "Task Tracker";
-const appVersion = "1.0.0";
+// task array
+const tasks: string[] = [
+    "Learn TypeScript",
+    "Practice CSS",
+    "Learn Git",
+    "Update portfolio",
+    "Read documentation"
+];
 
-const taskTitle = "Learn TypeScript";
-const taskDescription = "Practice TypeScript fundamentals";
+// Lägg till en uppgift
+const newTask = "Learn Git";
 
-const priority:number = 3;
-const estimatedMinutes = 42;
-
-
-
-/* Variabler */
-let spentMinutes = 42;
-let isCompleted = false;
-
-let priorityLabel: string;
-let status: string;
-let exceededMinutes = 0; /* Initieras. Är 0 vid start, samt värde krävs för utskrift */
-
-/* Uträknade konstanter */
-const displayTitle = taskTitle || "Untitled task";
-const displayDescription = taskDescription || "No description provided";
-const timeUsedPercentage = (spentMinutes / estimatedMinutes) * 100;
-// const status = isCompleted ? "Completed" : "Not completed";
-
-
-/* Uträknade variabler */
-let remainingMinutes = estimatedMinutes - spentMinutes;
-
-if (isCompleted) {
-    status = "Completed";
-}
-else if (!isCompleted && spentMinutes > 0) {
-   status = "In progress";
-} 
-else {
-    status = "Not Started";
+if (!tasks.includes(newTask)) {
+    tasks.push(newTask);
+    console.log(`Task added: ${newTask}
+`);
+} else {
+    console.log(`Task already exists!
+`);
 }
 
-if (remainingMinutes < 0) {
-    exceededMinutes = -remainingMinutes;
-    remainingMinutes = 0;
+// Ta bort en uppgift
+const taskToRemove = "Learn Git";
+const index = tasks.indexOf(taskToRemove);
+
+if (index !== -1) {
+    tasks.splice(index, 1);
+    console.log(`Task removed: ${taskToRemove}`);
+} else {
+    console.log("Task not found!");
 }
 
-switch (priority) {
-    case 1:
-        priorityLabel = "Low";
-        break;
+// Sök efter en uppgift
+const searchTask = "Learn Git";
 
-    case 2:
-        priorityLabel = "Medium";
-        break;
-
-    case 3:
-        priorityLabel = "High";
-        break;
-
-    default:
-        priorityLabel = "Unknown";
-}
-
-/* Utskrift */
 console.log(`
-================================
-${appName} - Version ${appVersion}
-================================
+Search: ${searchTask}`);
 
-Title: ${displayTitle}
-Description: ${displayDescription}
+if (tasks.includes(searchTask)) {
+    console.log("Result: Task found!");
+} else {
+    console.log("Result: Task not found!");
+}
 
-Priority: ${priorityLabel}
-Status: ${status}
-
---------------------------------
-Time information
---------------------------------
-
-Estimated time: ${estimatedMinutes} minutes
-Spent time: ${spentMinutes} minutes
-Remaining time: ${remainingMinutes} minutes
-Exceeded time: ${exceededMinutes} minutes
-Time used: ${timeUsedPercentage}%
-
-================================
+// Presentation
+console.log(`
+===========================
+        TASK TRACKER
+===========================
 `);
 
-
-if (priority === 3 && !isCompleted) {
-    console.log("Warning: This task has high priority!");
+if (tasks.length === 0) {
+    console.log("No tasks available.");
+} else {
+    for (let i = 0; i < tasks.length; i++) {
+        console.log(`${i + 1}. ${tasks[i]}`);
+    }
 }
 
+console.log(`
+--------------------------
+Total tasks: ${tasks.length}
+==========================
+`);
 
-if (spentMinutes > estimatedMinutes) {
-    console.log("Warning: Estimated time exceeded!");
-} else if (spentMinutes === estimatedMinutes && !isCompleted) {
-    console.log("Warning: No estimated time remaining!");
-}
+// Skapa en kopia
+const backupTasks = [...tasks];
 
+// Lägga till en ny uppgift i kopian
+backupTasks.push("Learn Python");
 
-if (isCompleted) {
-    console.log("Great job! This task is completed.");
-}
+// Kontrollera kopian
+console.log(`
+Backup tasks:`);
+console.log(backupTasks);
+
+// Kontrollera att orginalet är intakt
+console.log("Original tasks:");
+console.log(tasks);
