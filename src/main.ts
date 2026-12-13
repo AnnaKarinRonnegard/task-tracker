@@ -212,7 +212,8 @@ if (tasks.length === 0) {
             console.log(`Exceeded time: ${task.spentMinutes - task.estimatedMinutes} minutes`);
         }
         else console.log(`Remaining time: ${task.estimatedMinutes - task.spentMinutes} minutes`);
-        console.log(`Created: ${task.createdAt};
+        const formattedDate = new Date(task.createdAt).toLocaleDateString("sv-SE");
+        console.log(`Created: ${formattedDate};
             
             `);
     });
