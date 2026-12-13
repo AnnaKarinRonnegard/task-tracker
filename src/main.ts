@@ -230,12 +230,39 @@ function getBackup(tasks: Task[]): Task[] {
     return backup;
 }
 
+function displayStatistics(): void {
+    const totalTasks = getTaskCount(tasks);
+    const completedTasks = getCompletedTasks().length;
+    const pendingTasks = getPendingTasks().length;
+
+    let completionRate = 0;
+    if (totalTasks > 0) {
+       completionRate = (completedTasks/totalTasks)*100
+    }
+
+    console.log(`
+================================
+          STATISTICS
+================================
+
+Total tasks: ${totalTasks}
+Completed: ${completedTasks}
+Pending: ${pendingTasks}
+Completion rate: ${completionRate.toFixed(0)}%
+
+================================
+`);
+}
+
 /******************/
 /*  Applikationer */
 /******************/
 
 console.log("\n--- Display empty list ---");
 displayTasks(tasks);
+
+console.log("\n--- Display Statisatics empty list ---")
+displayStatistics()
 
 console.log("\n--- Add tasks ---");
 
@@ -339,3 +366,6 @@ console.log("\n--- Original ---");
 displayTasks(tasks);
 console.log("\n--- Modified backup ---");
 displayTasks(backupTasks);
+
+console.log("\n--- Display Statisatics ---")
+displayStatistics()
