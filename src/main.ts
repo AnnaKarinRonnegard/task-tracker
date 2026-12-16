@@ -209,6 +209,7 @@ function getBackup(tasks: Task[]): Task[] {
     return backup;
 }
 
+//Skapa ett kort
 function createTaskCard(task: Task): HTMLLIElement {
     const taskCard = document.createElement("li");
 
@@ -253,12 +254,14 @@ function createTaskCard(task: Task): HTMLLIElement {
 
     taskCard.append(meta);
 
+    //Lägga in tidsaspekter
     const time = document.createElement("div");
     time.classList.add("task-time");
     const estimateTime = document.createElement("span");
     estimateTime.textContent = `Estimated time: ${task.estimatedMinutes} minutes`;
     const spentTime = document.createElement("span");
     spentTime.textContent = `Spent time: ${task.spentMinutes} minutes`;
+
     let remTime = 0;
     let excTime = 0;
     if (task.spentMinutes < task.estimatedMinutes) {
@@ -281,12 +284,93 @@ function createTaskCard(task: Task): HTMLLIElement {
     else {
          taskCard.append(estimateTime, spentTime, remainingtTime, exceededTime)
     }
+    
+    //Skapa status uppdatering
+    const statusSelect = document.createElement("select");
+    statusSelect.setAttribute("aria-label", `Change status for ${task.title}`);
 
+    const statuses: TaskStatus[] = [
+        "todo",
+        "in-progress",
+        "completed"
+    ];
+
+    statuses.forEach((status) => {
+        const option = document.createElement("option");
+        option.value = status;
+        option.textContent = getStatusLabel(status);
+        statusSelect.append(option);
+    });
+
+    statusSelect.value = task.status; //Sätter start-värdet till befintligt värde
+
+    statusSelect.addEventListener("change", () => {
+        const newStatus = statusSelect.value;
+
+        if (
+            newStatus === "todo" ||
+            newStatus === "in-progress" ||
+            newStatus === "completed"
+        ) {
+            updateTaskStatus(task.id, newStatus);
+
+            renderApp();
+        }
+    })
+
+    //skapa div med statusSelect och delete button
+    const actions = document.createElement("div");
+    actions.classList.add("task-actions");
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.classList.add("button", "button-danger");
+
+    deleteButton.addEventListener("click", () => {
+        removeTask(task.id);
+
+        renderApp();
+    });
+
+    //Lägga in status-uppdatering och delete-knappen i taskCard
+    actions.append(statusSelect, deleteButton);
+    taskCard.append(actions);
 
     return taskCard;
 
 }
 
+//Filtrerar det som  ska renderas (behövs efter sök med olika val)
+function getVisibleTasks(): Task[] {
+
+    const searchInput = document.querySelector<HTMLInputElement>("#task-search");
+    const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
+    const priorityFilter = document.querySelector<HTMLSelectElement>("#priority-filter");
+
+    const query = searchInput?.value ?? "";
+    const status = statusFilter?.value ?? "all";
+    const priority = priorityFilter?.value ?? "all";
+
+    let visibleTasks = searchTasks(query);
+
+    if (status !== "all") {
+        visibleTasks = visibleTasks.filter((task) => task.status === status);
+    }
+
+    if (priority !== "all") {
+        visibleTasks = visibleTasks.filter((task) => task.priority === priority);
+    }
+
+    return visibleTasks;
+}
+
+/*******************/
+/*    Rendering    */
+/*******************/
+
+//Skriver ut korten
 function renderTasks(taskList: Task[] = tasks): void {
     const taskListElement = document.querySelector("#task-list");
 
@@ -317,6 +401,7 @@ function renderTasks(taskList: Task[] = tasks): void {
     })
 }
 
+//Renderar översikten
 function renderStatistics(): void {
     const totalTasks = getTaskCount();
 
@@ -359,6 +444,41 @@ function renderStatistics(): void {
     }
 }
 
+//OBS renderTasks med getVisibleTasks()
+function renderApp(): void {
+    renderTasks(getVisibleTasks());
+    renderStatistics();
+}
+
+/*******************/
+/*  Event handling */
+/*******************/
+
+// Hanterar search (på titel) med status och prioritets val. 
+// Reagerar på ändringar och renderar (med getVisibleTasks()).
+function initializeEvents(): void {
+    const searchInput = document.querySelector<HTMLInputElement>("#task-search");
+    const priorityFilter = document.querySelector<HTMLInputElement>("#priority-filter");
+    const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
+
+    if (searchInput) {
+        searchInput.disabled = false;
+
+        searchInput.addEventListener("input", renderApp);
+    }
+
+    if (priorityFilter) {
+        priorityFilter.disabled = false;
+
+        priorityFilter.addEventListener("change", renderApp);
+    }
+
+    if (statusFilter) {
+        statusFilter.disabled = false;
+
+        statusFilter.addEventListener("change", renderApp);
+    }
+}
 
 /******************/
 /*  Applikationer */
@@ -409,6 +529,5 @@ if (fourthTask) {
 }
 
 
-
-renderTasks();
-renderStatistics();
+initializeEvents();
+renderApp();
