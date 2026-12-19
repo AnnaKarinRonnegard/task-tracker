@@ -21,33 +21,41 @@ interface Task {
 /*    Data   */
 /*************/
 
+//Array med uppgifter
 const tasks: Task[] = [];
+
+let editingTaskId: string | null = null; //Används som flagga om en "task" ska adderas eller uppdateras vid inläsning av formulär för ny/editerad uppgift
 
 /****************/
 /*  Funktioner  */
 /****************/
 
-//Validera input till ny eller uppdaterad task
-function validateTask(title: string, estimatedMinutes: number): boolean {
+//Validera input till ny (addTask) eller editerad uppgift (uppdateTask)
+function validateTask(
+    title: string,
+    estimatedMinutes: number
+): string | null {
     if (title.trim() === "") {
-        console.log("Task title cannot be empty!");
-        return false;
+        return "Task title cannot be empty.";
     }
 
-    if (!Number.isFinite(estimatedMinutes) || estimatedMinutes <= 0) {
-        console.log("Estimated time must be a positive number!");
-        return false;
-    }
+    if (!Number.isFinite(estimatedMinutes) ||
+        estimatedMinutes <= 0 || !Number.isInteger(estimatedMinutes)) 
+        {
+            return "Estimated time must be a positive whole number."
+        }
 
-    return true;
+    return null;
 }
 
 //Lägga till en task i arrayen
 function addTask(title: string, priority: Priority, estimatedMinutes: number, description?: string):Task | undefined {
-
-    if(!validateTask(title, estimatedMinutes)) {
+    const validationError = validateTask(title, estimatedMinutes);
+    if (validationError !== null) {
+        console.log(validationError);
         return undefined;
     }
+
     const task: Task = {
         id: crypto.randomUUID(),
         title: title.trim(),
@@ -61,11 +69,6 @@ function addTask(title: string, priority: Priority, estimatedMinutes: number, de
     tasks.push(task);
     console.log(`Task added: ${task.title}`);
     return task
-}
-
-//Hämta tasks
-function getTasks(): Task[] {
-    return tasks
 }
 
 //Söka efter task på id
@@ -82,9 +85,13 @@ function updateTask(
     description?: string
 ): void
 {
-    if(!validateTask(title, estimatedMinutes)) {
-        return undefined;
+    const validationError = validateTask(title, estimatedMinutes);
+
+    if (validationError !== null) {
+        console.log(validationError);
+        return;
     }
+
     const task = getTaskById(id);
     if(task) {
         task.title = title.trim();
@@ -156,20 +163,6 @@ function getCompletedTasks(): Task[] {
     return completedTasks;
 }
 
-//Filtrera ut de tasks som inte är completed
-function getPendingTasks(): Task[] {
-    const pendingTasks = tasks.filter((task) => task.status !== "completed");
-    return pendingTasks;
-}
-
-//Skaffa en sorterad array of tasks (titelnamn i alfabetisk ordning)
-function getSortedTasks(): Task[] {
-    const sortedTasks = tasks.toSorted(
-        (a, b) => a.title.localeCompare(b.title)
-    );
-    return sortedTasks
-}
-
 //Skaffa en snyggare label för prioriteten
 function getPriorityLabel(priority: Priority): string {
     switch (priority) {
@@ -203,11 +196,6 @@ function getTaskCount(taskList: Task[] = tasks): number {
     return taskList.length;
 }
 
-
-function getBackup(tasks: Task[]): Task[] {
-    const backup = structuredClone(tasks)
-    return backup;
-}
 
 //Skapa ett kort
 function createTaskCard(task: Task): HTMLLIElement {
@@ -258,9 +246,9 @@ function createTaskCard(task: Task): HTMLLIElement {
     const time = document.createElement("div");
     time.classList.add("task-time");
     const estimateTime = document.createElement("span");
-    estimateTime.textContent = `Estimated time: ${task.estimatedMinutes} minutes`;
+    estimateTime.textContent = `Estimated: ${task.estimatedMinutes} minutes`;
     const spentTime = document.createElement("span");
-    spentTime.textContent = `Spent time: ${task.spentMinutes} minutes`;
+    spentTime.textContent = `Spent: ${task.spentMinutes} minutes`;
 
     let remTime = 0;
     let excTime = 0;
@@ -272,20 +260,36 @@ function createTaskCard(task: Task): HTMLLIElement {
     }
 
     const remainingtTime = document.createElement("span");
-    remainingtTime.textContent = `Remaining time: ${remTime} minutes`;
+    remainingtTime.textContent = `Remaining: ${remTime} minutes`;
 
     const exceededTime = document.createElement("span");
     exceededTime.classList.add("time-exceeded");
-    exceededTime.textContent = `Exceeded time: ${excTime} minutes`;
+    exceededTime.textContent = `Exceeded: ${excTime} minutes`;
     
     if (!excTime) {
-        taskCard.append(estimateTime, spentTime, remainingtTime)
+        time.append(estimateTime, spentTime, remainingtTime)
+        taskCard.append
     }
     else {
-         taskCard.append(estimateTime, spentTime, remainingtTime, exceededTime)
+        time.append(estimateTime, spentTime, remainingtTime, exceededTime)
     }
+
+    taskCard.append(time);
+
+
+    // Skapa datum information
+    const createdDate = document.createElement("p");
+    createdDate.classList.add("task-date");
+
+    const formattedDate = new Date(
+        task.createdAt
+    ).toLocaleDateString("sv-SE");
+
+    createdDate.textContent = `Created: ${formattedDate}`;
+    taskCard.append(createdDate);
+
     
-    //Skapa status uppdatering
+    //Skapa status uppdaterings drop-down
     const statusSelect = document.createElement("select");
     statusSelect.setAttribute("aria-label", `Change status for ${task.title}`);
 
@@ -316,12 +320,48 @@ function createTaskCard(task: Task): HTMLLIElement {
 
             renderApp();
         }
+
     })
 
-    //skapa div med statusSelect och delete button
+    //skapa div med statusSelect, time-button edit-button och delete button
     const actions = document.createElement("div");
     actions.classList.add("task-actions");
 
+    
+    // Skapa add time button
+
+    const addTimeButton = document.createElement("button");
+    addTimeButton.type = "button";
+    addTimeButton.textContent = "+15 min";
+    addTimeButton.classList.add("button");
+
+    addTimeButton.setAttribute(
+        "aria-label",
+        `Add 15 minutes to ${task.title}`
+    );
+
+    addTimeButton.addEventListener("click", () => {
+        addSpentTime(task.id, 15);
+        renderApp();
+    });
+
+    // Skapa Edit button
+    const editButton = document.createElement("button");
+
+    editButton.type = "button";
+    editButton.textContent = "Edit";
+    editButton.classList.add("button");
+
+    editButton.setAttribute(
+        "aria-label",
+        `Edit ${task.title}`
+    );
+
+    editButton.addEventListener("click", () => {
+        openTaskForm(task);
+    })
+
+    // Skapa Delete button
     const deleteButton = document.createElement("button");
     deleteButton.type = "button";
     deleteButton.textContent = "Delete";
@@ -335,7 +375,7 @@ function createTaskCard(task: Task): HTMLLIElement {
     });
 
     //Lägga in status-uppdatering och delete-knappen i taskCard
-    actions.append(statusSelect, deleteButton);
+    actions.append(statusSelect, addTimeButton, editButton, deleteButton);
     taskCard.append(actions);
 
     return taskCard;
@@ -369,6 +409,99 @@ function getVisibleTasks(): Task[] {
 /*******************/
 /*    Rendering    */
 /*******************/
+
+
+//Används till felutskrift från formulär vid addTask och upddateTask, anropas i initializeFormEvents().
+function showFormError(message: string): void {
+    const errorElement = document.querySelector("#form-error");
+
+    if (errorElement) {
+        errorElement.textContent = message;
+    }
+}
+
+//Visar formulär för addTask och updateTask
+function openTaskForm(task?: Task): void {
+    const form =
+        document.querySelector<HTMLFormElement>(
+            "#task-form"
+        );
+
+    const formSection =
+        document.querySelector<HTMLElement>(
+            "#task-form-section"
+        );
+
+    const formHeading =
+        document.querySelector("#form-heading");
+
+    const titleInput =
+        document.querySelector<HTMLInputElement>(
+            "#task-title"
+        );
+
+    const descriptionInput =
+        document.querySelector<HTMLTextAreaElement>(
+            "#task-description"
+        );
+
+    const priorityInput =
+        document.querySelector<HTMLSelectElement>(
+            "#task-priority"
+        );
+
+    const estimatedMinutesInput =
+        document.querySelector<HTMLInputElement>(
+            "#task-estimated-minutes"
+        );
+
+    if (
+        !form ||
+        !formSection ||
+        !formHeading ||
+        !titleInput ||
+        !descriptionInput ||
+        !priorityInput ||
+        !estimatedMinutesInput
+    ) {
+        return;
+    }
+
+    form.reset();
+    showFormError("");
+
+    if (task) {
+        editingTaskId = task.id;
+
+        formHeading.textContent = "Edit task";
+
+        titleInput.value = task.title;
+        descriptionInput.value = task.description ?? "";
+        priorityInput.value = task.priority;
+        estimatedMinutesInput.valueAsNumber =
+            task.estimatedMinutes;
+    } else {
+        editingTaskId = null;
+
+        formHeading.textContent = "New task";
+    }
+
+    formSection.hidden = false;
+}
+
+//Döljer formulär för add- respektive updateTask
+function closeTaskForm(): void {
+    const form = document.querySelector<HTMLFormElement>("#task-form");
+    const formSection = document.querySelector<HTMLElement>("#task-form-section");
+
+    if (form && formSection) {
+        form.reset();
+        showFormError("");
+        formSection.hidden = true;
+        editingTaskId = null;
+    }
+}
+
 
 //Skriver ut korten
 function renderTasks(taskList: Task[] = tasks): void {
@@ -446,7 +579,7 @@ function renderStatistics(): void {
 
 //OBS renderTasks med getVisibleTasks()
 function renderApp(): void {
-    renderTasks(getVisibleTasks());
+    renderTasks(getVisibleTasks()); //Visar aktuella kort
     renderStatistics();
 }
 
@@ -454,8 +587,97 @@ function renderApp(): void {
 /*  Event handling */
 /*******************/
 
+function initilizeFormEvents(): void {
+    const newTaskButton = document.querySelector<HTMLButtonElement>("#new-task-button");
+
+    const formSection = document.querySelector<HTMLElement>("#task-form-section");
+    const form = document.querySelector<HTMLFormElement>("#task-form");
+    const titleInput = document.querySelector<HTMLInputElement>("#task-title");
+    const descriptionInput = document.querySelector<HTMLTextAreaElement>("#task-description");
+    const priorityInput = document.querySelector<HTMLSelectElement>("#task-priority");
+    const estimatedMinutesInput = document.querySelector<HTMLInputElement>("#task-estimated-minutes");
+    const cancelTaskButton = document.querySelector<HTMLButtonElement>("#cancel-task-button");
+
+    if (newTaskButton && formSection) {
+        newTaskButton.disabled = false;
+
+        newTaskButton.addEventListener("click", () => {
+            openTaskForm();
+        })
+    }
+
+    if (cancelTaskButton) {
+        cancelTaskButton.addEventListener("click", closeTaskForm);
+    }
+
+    if (form && titleInput && descriptionInput && priorityInput && estimatedMinutesInput) {
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            // Tar bort tidigare error meddelande
+            showFormError("");
+            
+            // Läser in från formuläret
+            const title = titleInput.value.trim();
+            const description = descriptionInput.value.trim();
+            const priority = priorityInput.value;
+            const estimatedMinutes = estimatedMinutesInput.valueAsNumber;
+
+            // Valiterar prioriteten
+            if (priority !== "low" && priority !== "medium" && priority !== "high") {
+                showFormError("Invalid priority!");
+                return;
+            }
+
+            // Validarar ny uppgift (task)
+            const validationError = validateTask(title, estimatedMinutes);
+
+            if (validationError !== null) {
+                showFormError(validationError);
+                return;
+            }
+ 
+            
+            if (editingTaskId !== null) { // Om editeringsläge
+
+                //editingTask sätts i openTaskForm()
+
+                const existingTask = getTaskById(editingTaskId);
+                if (!existingTask) {
+                    showFormError("Task not found!");
+                    return;
+                }
+
+                updateTask(
+                    editingTaskId,
+                    title,
+                    priority,
+                    estimatedMinutes, 
+                    description
+                );
+            } else { // Om addreringsläge
+
+                const task = addTask(
+                    title,
+                    priority,
+                    estimatedMinutes,
+                    description
+                );
+
+                if (!task) {
+                    showFormError("Could not create task!");
+                    return;
+                }
+            }
+
+            renderApp();
+            closeTaskForm();
+        })
+    }
+}
+
 // Hanterar search (på titel) med status och prioritets val. 
-// Reagerar på ändringar och renderar (med getVisibleTasks()).
+// Reagerar på ändringar och renderar (med getVisibleTasks()) - se renderApp().
 function initializeEvents(): void {
     const searchInput = document.querySelector<HTMLInputElement>("#task-search");
     const priorityFilter = document.querySelector<HTMLInputElement>("#priority-filter");
@@ -478,6 +700,45 @@ function initializeEvents(): void {
 
         statusFilter.addEventListener("change", renderApp);
     }
+
+        // Create reset filters button
+
+    const toolbar = document.querySelector(".toolbar");
+
+    if (toolbar) {
+        const resetButton =
+            document.createElement("button");
+
+        resetButton.type = "button";
+        resetButton.id = "reset-filters";
+        resetButton.textContent = "Reset filters";
+        resetButton.classList.add("button");
+        resetButton.classList.add("limit-height");
+
+
+        // Handle reset filters
+
+        resetButton.addEventListener("click", () => {
+            if (searchInput) {
+                searchInput.value = "";
+            }
+
+            if (statusFilter) {
+                statusFilter.value = "all";
+            }
+
+            if (priorityFilter) {
+                priorityFilter.value = "all";
+            }
+
+            renderApp();
+        });
+
+        toolbar.append(resetButton);
+    }
+    
+    //Initierar add- och uppdateTask formuläret
+    initilizeFormEvents();
 }
 
 /******************/
@@ -501,7 +762,7 @@ const secondTask = addTask(
 const thirdTask = addTask(
     "Learn Python",
     "low",
-    100,
+    80,
     "Practice basic Python"
 );
 
@@ -519,7 +780,7 @@ if (secondTask) {
 
 if (thirdTask) {
     updateTaskStatus(thirdTask.id, "todo");7
-    addSpentTime(thirdTask.id, 110);
+    addSpentTime(thirdTask.id, 90);
 } 
 
 

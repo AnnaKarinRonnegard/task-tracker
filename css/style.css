@@ -42,6 +42,7 @@ input, select, textarea, button { font: inherit; }
 input, select, textarea { width: 100%; min-width: 0; padding: 10px 12px; border: 1px solid #aeb9ca; border-radius: 8px; background: white; color: inherit; }
 textarea { resize: vertical; }
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 9px 15px; border: 1px solid #aeb9ca; border-radius: 8px; background: white; color: #25334b; font-weight: 650; cursor: pointer; }
+.limit-height { max-height: 50%; align-self: end;}
 .button-primary { background: var(--primary); border-color: var(--primary); color: white; }
 .button-danger { color: #a51d2d; }
 .button:not(:disabled):hover { filter: brightness(.94); }
@@ -82,6 +83,7 @@ textarea { resize: vertical; }
     .stat-card, .task-card, .progress-card, .form-card { padding: 14px; }
     .task-header { flex-direction: column; }
     .brand { font-size: 1rem; }
+    .limit-height { max-height: 100%; }
 }
 
 
