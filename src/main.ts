@@ -575,6 +575,24 @@ function renderStatistics(): void {
         inProgressElement.textContent =
             String(inProgressTasks);
     }
+
+    // Räkna ut "Overall progress"
+    let completionRate = 0;
+    if (totalTasks > 0) {
+        completionRate = Math.round((completedTasks / totalTasks) * 100)
+    }
+
+     // Updatera "Overall progress"
+    const progress = document.querySelector<HTMLProgressElement>("#completion-progress");
+    const completionRateText = document.querySelector("#completion-rate");
+
+    if (progress) {
+        progress.value = completionRate;
+    }
+    if (completionRateText) {
+        completionRateText.textContent = `${completionRate}%`;
+    }
+
 }
 
 //OBS renderTasks med getVisibleTasks()
