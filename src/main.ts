@@ -588,7 +588,9 @@ function renderStatistics(): void {
 
     if (progress) {
         progress.value = completionRate;
+        progress.innerText = `${completionRate}%`;
     }
+    
     if (completionRateText) {
         completionRateText.textContent = `${completionRate}%`;
     }
