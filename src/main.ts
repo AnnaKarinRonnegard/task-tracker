@@ -33,6 +33,34 @@ let editingTaskId: string | null = null; //Används som flagga om en "task" ska 
 /*  Funktioner  */
 /****************/
 
+// Hantering av sparade uppgifter
+function saveTasks(): void {
+    try {
+        const tasksJson = JSON.stringify(tasks);
+        localStorage.setItem(STORAGE_KEY, tasksJson);
+    } catch (error) {
+        console.log("Could not save tasks:", error);
+    }
+}
+
+
+function loadTasks(): Task[] {
+    try {
+        const savedTasks = localStorage.getItem(STORAGE_KEY);
+        if (savedTasks === null) {
+            return [];
+        }
+        const parsedTasks: unknown = JSON.parse(savedTasks);
+        if (!Array.isArray(parsedTasks)) {
+            throw new Error("Stored tasks must be an array");
+        }
+        return parsedTasks;        
+    } catch (error) {
+        console.log("Could not load tasks: ", error);
+        return [];
+    }
+}
+
 //Validera input till ny (addTask) eller editerad uppgift (uppdateTask)
 function validateTask(
     title: string,
@@ -71,6 +99,7 @@ function addTask(title: string, priority: Priority, estimatedMinutes: number, de
     }
     tasks.push(task);
     console.log(`Task added: ${task.title}`);
+    saveTasks();
     return task
 }
 
@@ -106,6 +135,7 @@ function updateTask(
         console.log("Task not found!")
         return
     }
+    saveTasks();
 }
 
 //Uppdatera status på en task
@@ -119,6 +149,7 @@ function updateTaskStatus(
         return;
     }
     task.status = status;
+    saveTasks();
     console.log(`Task status updated: ${task.title} (${status})`);
 }
 
@@ -134,6 +165,7 @@ function addSpentTime(id: string, spentTime: number): void {
         return
     }
     task.spentMinutes += spentTime;
+    saveTasks();
     console.log(`Added ${spentTime} to ${task.title}`)
 }
 
@@ -146,6 +178,7 @@ function removeTask(id: string): void {
     }
     const taskToRemove = tasks[index].title;
     tasks.splice(index, 1);
+    saveTasks();
     console.log(`Task removed: ${taskToRemove}`);
 }
 
@@ -775,6 +808,7 @@ function initializeEvents(): void {
 
         // Handle reset filters
 
+
         resetButton.addEventListener("click", () => {
             if (searchInput) {
                 searchInput.value = "";
@@ -793,7 +827,6 @@ function initializeEvents(): void {
 
             renderApp();
         });
-
         toolbar.append(resetButton);
     }
     
@@ -805,7 +838,7 @@ function initializeEvents(): void {
 /*  Applikationer */
 /******************/
 
-
+tasks.push(...loadTasks());
 
 initializeEvents();
 renderApp();
