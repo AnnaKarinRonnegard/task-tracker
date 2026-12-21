@@ -24,6 +24,9 @@ interface Task {
 //Array med uppgifter
 const tasks: Task[] = [];
 
+//Används för lagring av uppgifts-arrayen i localStorage
+const STORAGE_KEY = "task-tracker-tasks";
+
 let editingTaskId: string | null = null; //Används som flagga om en "task" ska adderas eller uppdateras vid inläsning av formulär för ny/editerad uppgift
 
 /****************/
@@ -163,6 +166,24 @@ function getCompletedTasks(): Task[] {
     return completedTasks;
 }
 
+//Sorterar tasks efter title
+function getSortedTasks(taskList: Task[] = tasks): Task[] {
+    return taskList.toSorted((a, b) => a.title.localeCompare(b.title));
+}
+
+//Sorterar task efter priority
+function getTasksSortedByPriority(taskList: Task[] = tasks): Task[] {
+    const priorityOrder: Priority[] = [
+        "high",
+        "medium",
+        "low"
+    ];
+
+    return taskList.toSorted(
+        (a, b) => priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority)
+    );
+}
+
 //Skaffa en snyggare label för prioriteten
 function getPriorityLabel(priority: Priority): string {
     switch (priority) {
@@ -189,7 +210,7 @@ function getStatusLabel(status: TaskStatus): string {
         case "completed":
             return "Completed";
     }
-} 
+}
 
 //Räkna ut längden på arrayen/listan
 function getTaskCount(taskList: Task[] = tasks): number {
@@ -388,10 +409,12 @@ function getVisibleTasks(): Task[] {
     const searchInput = document.querySelector<HTMLInputElement>("#task-search");
     const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
     const priorityFilter = document.querySelector<HTMLSelectElement>("#priority-filter");
+    const sortOrder = document.querySelector<HTMLSelectElement>("#sort-order");
 
     const query = searchInput?.value ?? "";
     const status = statusFilter?.value ?? "all";
     const priority = priorityFilter?.value ?? "all";
+    const sort = sortOrder?.value ?? "default";
 
     let visibleTasks = searchTasks(query);
 
@@ -401,6 +424,16 @@ function getVisibleTasks(): Task[] {
 
     if (priority !== "all") {
         visibleTasks = visibleTasks.filter((task) => task.priority === priority);
+    }
+
+    switch (sort) {
+        case "title":
+            visibleTasks = getSortedTasks(visibleTasks);
+            break;
+
+        case "priority":
+            visibleTasks = getTasksSortedByPriority(visibleTasks);
+            break;
     }
 
     return visibleTasks;
@@ -609,7 +642,6 @@ function renderApp(): void {
 
 function initilizeFormEvents(): void {
     const newTaskButton = document.querySelector<HTMLButtonElement>("#new-task-button");
-
     const formSection = document.querySelector<HTMLElement>("#task-form-section");
     const form = document.querySelector<HTMLFormElement>("#task-form");
     const titleInput = document.querySelector<HTMLInputElement>("#task-title");
@@ -621,9 +653,7 @@ function initilizeFormEvents(): void {
     if (newTaskButton && formSection) {
         newTaskButton.disabled = false;
 
-        newTaskButton.addEventListener("click", () => {
-            openTaskForm();
-        })
+        newTaskButton.addEventListener("click", () => {openTaskForm();})
     }
 
     if (cancelTaskButton) {
@@ -702,6 +732,7 @@ function initializeEvents(): void {
     const searchInput = document.querySelector<HTMLInputElement>("#task-search");
     const priorityFilter = document.querySelector<HTMLInputElement>("#priority-filter");
     const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
+    const sortAfter = document.querySelector<HTMLSelectElement>("#sort-order");
 
     if (searchInput) {
         searchInput.disabled = false;
@@ -719,6 +750,12 @@ function initializeEvents(): void {
         statusFilter.disabled = false;
 
         statusFilter.addEventListener("change", renderApp);
+    }
+
+        if (sortAfter) {
+        sortAfter.disabled = false;
+
+        sortAfter.addEventListener("change", renderApp);
     }
 
         // Create reset filters button
@@ -750,6 +787,9 @@ function initializeEvents(): void {
             if (priorityFilter) {
                 priorityFilter.value = "all";
             }
+            if (sortAfter) {
+                sortAfter.value = "default";
+            }
 
             renderApp();
         });
@@ -765,49 +805,6 @@ function initializeEvents(): void {
 /*  Applikationer */
 /******************/
 
-
-const firstTask = addTask(
-    "Learn TypeScript",
-    "high",
-    60,
-    "Practice TypeScript fundamentals"
-);
-
-const secondTask = addTask(
-    "Practice modern CSS",
-    "low",
-    90,
-);
-
-const thirdTask = addTask(
-    "Learn Python",
-    "low",
-    80,
-    "Practice basic Python"
-);
-
-const fourthTask = addTask(
-    "Update portfolio",
-    "medium",
-    120,
-    "Add recent projects to portfolio"
-);
-
-if (secondTask) {
-    updateTaskStatus(secondTask.id, "in-progress");
-    addSpentTime(secondTask.id, 20);
-}
-
-if (thirdTask) {
-    updateTaskStatus(thirdTask.id, "todo");7
-    addSpentTime(thirdTask.id, 90);
-} 
-
-
-if (fourthTask) {
-    updateTaskStatus(fourthTask.id, "completed");
-    addSpentTime(fourthTask.id, 70);
-}
 
 
 initializeEvents();
