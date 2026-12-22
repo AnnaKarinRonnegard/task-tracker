@@ -172,6 +172,10 @@ function addTask(title: string, priority: Priority, estimatedMinutes: number, de
     return task
 }
 
+function getTasks(): Task[] {
+    return tasks;
+}
+
 //Söka efter task på id
 function getTaskById(id: string): Task | undefined {
     return tasks.find((task) => task.id === id);
@@ -444,7 +448,7 @@ function createTaskCard(task: Task): HTMLLIElement {
             newStatus === "completed"
         ) {
             updateTaskStatus(task.id, newStatus);
-
+            showFeedback("");
             renderApp();
         }
 
@@ -469,6 +473,7 @@ function createTaskCard(task: Task): HTMLLIElement {
 
     addTimeButton.addEventListener("click", () => {
         addSpentTime(task.id, 15);
+        showFeedback("");
         renderApp();
     });
 
@@ -497,7 +502,7 @@ function createTaskCard(task: Task): HTMLLIElement {
 
     deleteButton.addEventListener("click", () => {
         removeTask(task.id);
-
+        showFeedback("");
         renderApp();
     });
 
@@ -550,12 +555,20 @@ function getVisibleTasks(): Task[] {
 /*******************/
 
 
-//Används till felutskrift från formulär vid addTask och upddateTask, anropas i initializeFormEvents().
+//Utskrifter från formulär vid addTask och upddateTask, anropas i initializeFormEvents().
 function showFormError(message: string): void {
     const errorElement = document.querySelector("#form-error");
 
     if (errorElement) {
         errorElement.textContent = message;
+    }
+}
+
+function showFeedback(message: string): void {
+    const feedbackElement = document.querySelector("#app-feedback");
+
+    if (feedbackElement) {
+        feedbackElement.textContent = message;
     }
 }
 
@@ -608,6 +621,7 @@ function openTaskForm(task?: Task): void {
 
     form.reset();
     showFormError("");
+    showFeedback("");
 
     if (task) {
         editingTaskId = task.id;
@@ -632,12 +646,12 @@ function openTaskForm(task?: Task): void {
 function closeTaskForm(): void {
     const form = document.querySelector<HTMLFormElement>("#task-form");
     const formSection = document.querySelector<HTMLElement>("#task-form-section");
+    editingTaskId = null;
 
     if (form && formSection) {
         form.reset();
         showFormError("");
         formSection.hidden = true;
-        editingTaskId = null;
     }
 }
 
@@ -772,6 +786,7 @@ function initilizeFormEvents(): void {
 
             // Tar bort tidigare error meddelande
             showFormError("");
+            showFeedback("");
             
             // Läser in från formuläret
             const title = titleInput.value.trim();
@@ -792,7 +807,9 @@ function initilizeFormEvents(): void {
                 showFormError(validationError);
                 return;
             }
- 
+
+
+            let feedbackMessage: string;
             
             if (editingTaskId !== null) { // Om editeringsläge
 
@@ -811,6 +828,7 @@ function initilizeFormEvents(): void {
                     estimatedMinutes, 
                     description
                 );
+                feedbackMessage = "Task updated successfully!";
             } else { // Om addreringsläge
 
                 const task = addTask(
@@ -824,10 +842,12 @@ function initilizeFormEvents(): void {
                     showFormError("Could not create task!");
                     return;
                 }
+                feedbackMessage = "Task created successfully!";
             }
 
             renderApp();
             closeTaskForm();
+            showFeedback(feedbackMessage);
         })
     }
 }
@@ -842,26 +862,22 @@ function initializeEvents(): void {
 
     if (searchInput) {
         searchInput.disabled = false;
-
-        searchInput.addEventListener("input", renderApp);
+        searchInput.addEventListener("input", () => {renderApp(); showFeedback("");});
     }
 
     if (priorityFilter) {
         priorityFilter.disabled = false;
-
-        priorityFilter.addEventListener("change", renderApp);
+        priorityFilter.addEventListener("change", () => {renderApp(); showFeedback("");});
     }
 
     if (statusFilter) {
         statusFilter.disabled = false;
-
-        statusFilter.addEventListener("change", renderApp);
+        statusFilter.addEventListener("change", () => {renderApp(); showFeedback("");});
     }
 
         if (sortAfter) {
         sortAfter.disabled = false;
-
-        sortAfter.addEventListener("change", renderApp);
+        sortAfter.addEventListener("change", () => {renderApp(); showFeedback("");});
     }
 
         // Create reset filters button
@@ -897,14 +913,13 @@ function initializeEvents(): void {
             if (sortAfter) {
                 sortAfter.value = "default";
             }
-
+            showFeedback("");
             savePreferences();
-
             renderApp();
         });
         toolbar.append(resetButton);
     }
-    
+    showFeedback("");
     //Initierar add- och uppdateTask formuläret
     initilizeFormEvents();
 }
