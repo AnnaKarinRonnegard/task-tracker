@@ -17,6 +17,14 @@ interface Task {
     createdAt: string;
 };
 
+
+interface UserPreferences {
+    search: string;
+    status: string;
+    priority: string;
+    sort: string;
+}
+
 /*************/
 /*    Data   */
 /*************/
@@ -26,6 +34,9 @@ const tasks: Task[] = [];
 
 //Används för lagring av uppgifts-arrayen i localStorage
 const STORAGE_KEY = "task-tracker-tasks";
+
+//Används för lagring avsorterings val i localStorage
+const PREFERENCES_STORAGE_KEY = "task-tracker-preferences";
 
 let editingTaskId: string | null = null; //Används som flagga om en "task" ska adderas eller uppdateras vid inläsning av formulär för ny/editerad uppgift
 
@@ -59,6 +70,64 @@ function loadTasks(): Task[] {
         console.log("Could not load tasks: ", error);
         return [];
     }
+}
+
+// Hantering av sparade sorteringskrav
+function savePreferences(): void {
+    const searchInput = document.querySelector<HTMLInputElement>("#task-search");
+    const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
+    const priorityFilter = document.querySelector<HTMLSelectElement>("#priority-filter");
+    const sortOrder = document.querySelector<HTMLSelectElement>("#sort-order");
+
+    let choise: UserPreferences;
+
+    let search: string = "";
+    let status: string = "all";
+    let priority: string = "all";
+    let sort: string = "default";
+    
+    if (searchInput && statusFilter && priorityFilter && sortOrder) {
+        search = searchInput.value;
+        status = statusFilter.value;
+        priority = priorityFilter.value;
+        sort = sortOrder.value;
+
+    }
+    choise = {search, status, priority, sort};
+    try {
+        const choiseJson = JSON.stringify(choise);
+        localStorage.setItem(PREFERENCES_STORAGE_KEY, choiseJson);
+    } catch (error) {
+        console.log("Could not save sorting choises:", error);
+    }
+}
+
+function loadPreferences(): void {
+    const searchInput = document.querySelector<HTMLInputElement>("#task-search");
+    const statusFilter = document.querySelector<HTMLSelectElement>("#status-filter");
+    const priorityFilter = document.querySelector<HTMLSelectElement>("#priority-filter");
+    const sortOrder = document.querySelector<HTMLSelectElement>("#sort-order");
+
+
+    try {
+        const saveChoises = localStorage.getItem(PREFERENCES_STORAGE_KEY);
+        if (saveChoises=== null) {
+            return;
+        }
+        const parsedChoises: UserPreferences = JSON.parse(saveChoises);
+        
+        if (!parsedChoises) return;
+        if (searchInput && statusFilter && priorityFilter && sortOrder) {
+            searchInput.value = parsedChoises.search
+            statusFilter.value = parsedChoises.status
+            priorityFilter.value = parsedChoises.priority
+            sortOrder.value = parsedChoises.sort;
+        }
+
+    } catch (error) {
+        console.log("Could not load tasks: ", error);
+        return;
+    }// Your code here
 }
 
 //Validera input till ny (addTask) eller editerad uppgift (uppdateTask)
@@ -182,25 +251,28 @@ function removeTask(id: string): void {
     console.log(`Task removed: ${taskToRemove}`);
 }
 
-//Söka efter en task (titeln används)
-function searchTasks(query: string): Task[] {
-    const searchQuery = query.toLowerCase();
-    return tasks.filter((task) => task.title.toLowerCase().includes(searchQuery));
-}
-
-//Filtrera ut uppgifter efter status
-function getTasksByStatus(status: TaskStatus): Task[] {
-    return tasks.filter((task) => task.status === status)
-}
-
 //Filtrera ut alla completed tasks
 function getCompletedTasks(): Task[] {
     const completedTasks = getTasksByStatus("completed");
     return completedTasks;
 }
 
+//Söka efter en task (titeln används)
+function searchTasks(query: string): Task[] {
+    const searchQuery = query.toLowerCase();
+    savePreferences();
+    return tasks.filter((task) => task.title.toLowerCase().includes(searchQuery));
+}
+
+//Filtrera ut uppgifter efter status
+function getTasksByStatus(status: TaskStatus): Task[] {
+    savePreferences();
+    return tasks.filter((task) => task.status === status)
+}
+
 //Sorterar tasks efter title
 function getSortedTasks(taskList: Task[] = tasks): Task[] {
+    savePreferences()
     return taskList.toSorted((a, b) => a.title.localeCompare(b.title));
 }
 
@@ -212,6 +284,7 @@ function getTasksSortedByPriority(taskList: Task[] = tasks): Task[] {
         "low"
     ];
 
+    savePreferences()
     return taskList.toSorted(
         (a, b) => priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority)
     );
@@ -825,6 +898,8 @@ function initializeEvents(): void {
                 sortAfter.value = "default";
             }
 
+            savePreferences();
+
             renderApp();
         });
         toolbar.append(resetButton);
@@ -839,6 +914,8 @@ function initializeEvents(): void {
 /******************/
 
 tasks.push(...loadTasks());
+
+loadPreferences();
 
 initializeEvents();
 renderApp();
