@@ -125,7 +125,7 @@ function loadPreferences(): void {
         }
 
     } catch (error) {
-        console.log("Could not load tasks: ", error);
+        console.log("Could not load saved preferences: ", error);
         return;
     }// Your code here
 }
