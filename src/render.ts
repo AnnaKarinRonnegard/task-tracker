@@ -263,7 +263,7 @@ export function openTaskForm(task?: Task): void {
             "#task-estimated-minutes"
         );
 
-    resetExampelTaskText();
+    resetExampleTaskText();
 
     if (
         !form ||
@@ -408,7 +408,7 @@ export function renderStatistics(): void {
 
 }
 
-export function resetExampelTaskText() {
+export function resetExampleTaskText() {
     const exampleError = document.querySelector("#example-error");
     if (exampleError) exampleError.textContent=("");
     showFeedback("");
@@ -416,7 +416,7 @@ export function resetExampelTaskText() {
 
 //OBS renderTasks med getVisibleTasks()
 export function renderApp(): void {
-    resetExampelTaskText();
+    resetExampleTaskText();
     renderTasks(getVisibleTasks()); //Visar aktuella kort
     renderStatistics();
 }

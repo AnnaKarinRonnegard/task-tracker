@@ -15,7 +15,7 @@ function initializeExampleTasksEvents(): void {
                 const exampleTasks = await fetchExampleTasks();
                 if (getTasks().length > 0) {
                     showFeedback("");
-                    if (errorMessage) errorMessage.textContent=("You can not load exampel tasks when not empty");
+                    if (errorMessage) errorMessage.textContent=("You can not load example tasks when not empty");
                 }
                 else {
                     if(exampleTasks != null) {
@@ -29,7 +29,7 @@ function initializeExampleTasksEvents(): void {
                     }
                 } 
             } catch(error) {
-                if (errorMessage) { errorMessage.textContent=("Could not load exampel tasks");}
+                if (errorMessage) { errorMessage.textContent=("Could not load example tasks");}
             }
             finally {
                 exampleButton.disabled = false;
