@@ -13,12 +13,14 @@ const PREFERENCES_STORAGE_KEY = "task-tracker-preferences";
 /****************/
 
 // Hantering av sparade uppgifter
-export function saveTasks(): void {
+export function saveTasks(): boolean {
     try {
         const tasksJson = JSON.stringify(tasks);
         localStorage.setItem(STORAGE_KEY, tasksJson);
+        return true;
     } catch (error) {
         console.log("Could not save tasks:", error);
+        return false;
     }
 }
 

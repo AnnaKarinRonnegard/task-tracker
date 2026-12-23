@@ -1,7 +1,43 @@
 import { openTaskForm, closeTaskForm, renderApp } from "./render.js";
-import { validateTask, getTaskById, updateTask, addTask} from "./tasks.js";
-import { savePreferences } from "./storage.js";
+import { validateTask, getTaskById, updateTask, addTask, getTasks, initializeTasks} from "./tasks.js";
+import { savePreferences, saveTasks } from "./storage.js";
 import { editingTaskId } from "./render.js";
+import { fetchExampleTasks } from "./api.js";
+
+function initializeExampleTasksEvents(): void {
+    const exampleButton = document.querySelector<HTMLButtonElement>("#load-example-tasks-button");
+    const errorMessage = document.querySelector("#example-error");
+    if (exampleButton) {
+        exampleButton.addEventListener("click", async () => {
+            try {
+                exampleButton.disabled = true;
+                exampleButton.textContent = "Loading...";
+                const exampleTasks = await fetchExampleTasks();
+                if (getTasks().length > 0) {
+                    showFeedback("");
+                    if (errorMessage) errorMessage.textContent=("You can not load exampel tasks when not empty");
+                }
+                else {
+                    if(exampleTasks != null) {
+                        initializeTasks(exampleTasks);
+                        renderApp();
+                        if (!saveTasks()) {
+                             throw new Error("Could not save example tasks");
+                        }
+                        else saveTasks();
+                        showFeedback("Example tasks loaded successfully!");
+                    }
+                } 
+            } catch(error) {
+                if (errorMessage) { errorMessage.textContent=("Could not load exampel tasks");}
+            }
+            finally {
+                exampleButton.disabled = false;
+                exampleButton.textContent = "Load example tasks";
+}
+        });
+    }
+}
 
 
 //Utskrifter från formulär vid addTask och upddateTask, anropas i initializeFormEvents().
@@ -182,5 +218,6 @@ export function initializeEvents(): void {
     }
     showFeedback("");
     //Initierar add- och uppdateTask formuläret
+    initializeExampleTasksEvents();
     initilizeFormEvents();
 }

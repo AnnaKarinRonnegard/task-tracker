@@ -1,6 +1,6 @@
 
-import type { Task, TaskStatus, Priority } from "./types.js";
-import { getPriorityLabel, getStatusLabel, updateTask, updateTaskStatus, addSpentTime, addTask, removeTask, searchTasks, getSortedTasks, getTasksSortedByPriority, getTaskCount, getCompletedTasks, getTaskById, getTasksByStatus, getTasks} from "./tasks.js";
+import type { Task, TaskStatus} from "./types.js";
+import { getPriorityLabel, getStatusLabel, updateTaskStatus, addSpentTime, removeTask, searchTasks, getSortedTasks, getTasksSortedByPriority, getTaskCount, getCompletedTasks, getTasksByStatus, getTasks} from "./tasks.js";
 import { showFeedback, showFormError } from "./events.js";
 
 const tasks = getTasks();
@@ -263,6 +263,8 @@ export function openTaskForm(task?: Task): void {
             "#task-estimated-minutes"
         );
 
+    resetExampelTaskText();
+
     if (
         !form ||
         !formSection ||
@@ -406,8 +408,15 @@ export function renderStatistics(): void {
 
 }
 
+export function resetExampelTaskText() {
+    const exampleError = document.querySelector("#example-error");
+    if (exampleError) exampleError.textContent=("");
+    showFeedback("");
+}
+
 //OBS renderTasks med getVisibleTasks()
 export function renderApp(): void {
+    resetExampelTaskText();
     renderTasks(getVisibleTasks()); //Visar aktuella kort
     renderStatistics();
 }

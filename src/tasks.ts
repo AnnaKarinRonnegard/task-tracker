@@ -42,7 +42,6 @@ export function addTask(title: string, priority: Priority, estimatedMinutes: num
         createdAt: new Date().toISOString()
     }
     tasks.push(task);
-    console.log(`Task added: ${task.title}`);
     saveTasks();
     return task
 }
