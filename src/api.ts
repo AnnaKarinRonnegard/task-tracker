@@ -1,4 +1,5 @@
 import type { Task } from "./types.js";
+import { showErrorLoadExemple } from "./events.js";
 
 export async function fetchExampleTasks(): Promise<Task[] | null> {
     try {
@@ -10,6 +11,7 @@ export async function fetchExampleTasks(): Promise<Task[] | null> {
         return data;
     }
     catch (error) {
+        showErrorLoadExemple("Could not load example tasks");
         return null;
     }
 }

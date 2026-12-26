@@ -6,8 +6,7 @@ import { fetchExampleTasks } from "./api.js";
 
 function initializeExampleTasksEvents(): void {
     const exampleButton = document.querySelector<HTMLButtonElement>("#load-example-tasks-button");
-    const errorMessage = document.querySelector("#example-error");
-    if (exampleButton) {
+    if (exampleButton) {        
         exampleButton.addEventListener("click", async () => {
             try {
                 exampleButton.disabled = true;
@@ -15,7 +14,7 @@ function initializeExampleTasksEvents(): void {
                 const exampleTasks = await fetchExampleTasks();
                 if (getTasks().length > 0) {
                     showFeedback("");
-                    if (errorMessage) errorMessage.textContent=("You can not load example tasks when not empty");
+                    showErrorLoadExemple("You can not load example tasks when not empty");
                 }
                 else {
                     if(exampleTasks != null) {
@@ -29,7 +28,7 @@ function initializeExampleTasksEvents(): void {
                     }
                 } 
             } catch(error) {
-                if (errorMessage) { errorMessage.textContent=("Could not load example tasks");}
+                showErrorLoadExemple("Could not load example tasks");
             }
             finally {
                 exampleButton.disabled = false;
@@ -54,6 +53,14 @@ export function showFeedback(message: string): void {
 
     if (feedbackElement) {
         feedbackElement.textContent = message;
+    }
+}
+
+export function showErrorLoadExemple(message: string): void {
+        const exampleError = document.querySelector("#example-error");
+
+    if (exampleError) {
+        exampleError.textContent = message;
     }
 }
 
